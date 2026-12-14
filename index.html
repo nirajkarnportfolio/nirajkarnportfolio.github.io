@@ -715,7 +715,7 @@ function lwave(el,gap=45){if(!el)return;el.querySelectorAll('.ch').forEach((x,j)
 function bouncy(el,hover=true){if(!el||el.dataset.bz)return el;el.dataset.bz=1;const t=el.textContent.trim();el.textContent='';
  t.split(/\s+/).forEach((word,i)=>{if(i)el.append(' ');const m=document.createElement('span');m.className='mw';const w=document.createElement('span');w.className='mi';w.style.setProperty('--i',i);w.textContent=word;m.append(w);el.append(m)});
  if(hover)el.addEventListener('pointerenter',()=>bwave(el));return el}
-function bwave(el){if(!el||calm)return;el.classList.remove('pre','rise');void el.offsetWidth;el.classList.add('rise')}
+function bwave(el){if(!el||calm||el.dataset.played)return;el.dataset.played=1;el.classList.remove('pre');el.classList.add('rise')}
 function hop(el){if(!el||calm)return;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}
 const seen=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){bwave(x.target);seen.unobserve(x.target)}}),{threshold:.6});
 {const h1=letters(document.querySelector('.intro h1'));if(!calm)h1.classList.add('cut');
