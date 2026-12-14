@@ -287,7 +287,10 @@ video.loading{background:#000 url("data:image/svg+xml,%3Csvg xmlns=%27http://www
 .wd{display:inline-block;white-space:nowrap}
 .ch{display:inline-block;transform-origin:50% 100%}
 .intro h1{transform-origin:left center}
-.intro h1.pulse{animation:npulse 1.1s cubic-bezier(.2,.8,.2,1)}
+.intro h1.focusin .ch{animation:focusin 1.1s cubic-bezier(.2,.7,.15,1) both;animation-delay:calc(.25s + var(--i)*60ms)}
+@keyframes focusin{from{opacity:0;filter:blur(14px);transform:translateY(.12em) scale(1.06)}60%{opacity:1}to{opacity:1;filter:none;transform:none}}
+.intro h1.refocus{animation:refocus .9s cubic-bezier(.3,.6,.2,1)}
+@keyframes refocus{0%{filter:drop-shadow(0 0 26px rgba(255,59,48,.30)) blur(0)}25%{filter:drop-shadow(0 0 30px rgba(255,59,48,.38)) blur(5px)}100%{filter:drop-shadow(0 0 26px rgba(255,59,48,.30)) blur(0)}}
 @keyframes npulse{0%{filter:drop-shadow(0 0 26px rgba(255,59,48,.30));transform:none}30%{filter:drop-shadow(0 0 48px rgba(255,59,48,.85)) drop-shadow(0 0 14px rgba(255,59,48,.5));transform:scale(1.025)}100%{filter:drop-shadow(0 0 26px rgba(255,59,48,.30));transform:none}}
 .ch.jump{animation:jump .7s cubic-bezier(.34,1.56,.64,1)}
 .shine{-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -666,8 +669,8 @@ addEventListener('pointerdown',e=>{if(calm)return;const r=document.createElement
 /* name: bouncy letters (as before) */
 const bounce=s=>{if(calm)return;s.classList.remove('jump');void s.offsetWidth;s.classList.add('jump')};
 function letters(el){if(!el||el.dataset.bz)return el;el.dataset.bz=1;const t=el.textContent;el.textContent='';
- t.split(' ').forEach((word,i)=>{if(i)el.append(' ');const w=document.createElement('span');w.className='wd';for(const ch of word){const s=document.createElement('span');s.className='ch';s.textContent=ch;w.append(s)}el.append(w)})
- const glow=()=>{if(calm)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')};
+ t.split(' ').forEach((word,i)=>{if(i)el.append(' ');const w=document.createElement('span');w.className='wd';for(const ch of word){const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',el.querySelectorAll('.ch').length+w.children.length);s.textContent=ch;w.append(s)}el.append(w)})
+ const glow=()=>{if(calm)return;el.classList.remove('refocus');void el.offsetWidth;el.classList.add('refocus')};
  el.addEventListener('pointerdown',glow);if(fine)el.addEventListener('pointerenter',glow);return el}
 function lwave(el,gap=45){if(!el)return;el.querySelectorAll('.ch').forEach((x,j)=>setTimeout(()=>bounce(x),j*gap))}
 /* other titles: each word slides up out of a hidden line */
@@ -677,7 +680,7 @@ function bouncy(el,hover=true){if(!el||el.dataset.bz)return el;el.dataset.bz=1;c
 function bwave(el){if(!el||calm)return;el.classList.remove('pre','rise');void el.offsetWidth;el.classList.add('rise')}
 function hop(el){if(!el||calm)return;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}
 const seen=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){bwave(x.target);seen.unobserve(x.target)}}),{threshold:.6});
-{const h1=letters(document.querySelector('.intro h1'));if(!calm)setTimeout(()=>lwave(h1,50),700);
+{const h1=letters(document.querySelector('.intro h1'));if(!calm)h1.classList.add('focusin');
  if(!calm)document.querySelectorAll('.stats>div').forEach((d,i)=>{d.style.animationDelay=(.9+i*.15)+'s';d.classList.add('fadeup')});
  document.querySelectorAll('h2,.door h3,.ideas h3,.skills h3,.exp h3').forEach(h=>{bouncy(h,false);const r=h.getBoundingClientRect();if(!calm&&r.height&&r.top>innerHeight*.9)h.classList.add('pre');seen.observe(h)});
  document.querySelectorAll('.door').forEach(d=>d.addEventListener('pointerenter',()=>bwave(d.querySelector('h3'))));
