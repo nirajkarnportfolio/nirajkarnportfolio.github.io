@@ -120,6 +120,7 @@ button{font:inherit;color:inherit}
 .head{position:absolute;top:0;bottom:8px;width:2px;margin-left:-1px;background:var(--red);z-index:5;pointer-events:none;left:56px}
 .head::before{content:"";position:absolute;top:0;left:-7px;width:16px;height:18px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
 .tin.drag,.tin.drag *{cursor:grabbing!important}
+@media(pointer:coarse){.tin{touch-action:pan-x pan-y}.ruler{touch-action:none}.tscroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}}
 
 @media(max-width:1100px){.top{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.intro{grid-column:1/-1}}
 @media(max-width:720px){.top{grid-template-columns:1fr}.stage{flex:none;aspect-ratio:9/14;min-height:0}}
@@ -248,6 +249,7 @@ video.loading{background:#000 url("data:image/svg+xml,%3Csvg xmlns=%27http://www
 .stage.hop{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.01)}100%{transform:none}}
 @keyframes jump{0%{transform:none}18%{transform:scale(1.12,.86)}45%{transform:translateY(-22%) scale(.92,1.1);color:var(--red)}75%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+.ideas .idea.static{cursor:default}
 .ideas .idea{position:relative;text-align:left;cursor:pointer;background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:26px;transition:border-color .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
 .idea:hover{transform:translateY(-3px);border-color:#3a4050}
 .idea .tap{display:inline-flex;margin-top:14px;font-size:14px;font-weight:600;color:var(--red)}
@@ -370,7 +372,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;paddin
     <p class="lede">The principles behind every edit. Tap a card to see it in my work.</p>
     <div class="ideas">
       <button class="idea" type="button" data-vid="editing" data-cursor="Play"><i></i><h3>Story comes first</h3><p>Every video starts from the script. Each cut, graphic and sound serves the idea, so the message lands clearly.</p><span class="tap">See a script-led edit →</span><div class="vid"></div></button>
-      <button class="idea" type="button" data-vid="shadowlight" data-cursor="Play"><i></i><h3>Built for performance</h3><p>Short-form lives or dies in the first seconds. I design hooks, pacing and captions so people watch to the end and act.</p><span class="tap">See a hook in action →</span><div class="vid"></div></button>
+      <div class="idea static"><i></i><h3>Built for performance</h3><p>Short-form lives or dies in the first seconds. I design hooks, pacing and captions so people watch to the end and act.</p></div>
       <button class="idea" type="button" data-vid="chanel" data-cursor="Play"><i></i><h3>True to the brand</h3><p>I shape and protect a brand's visual personality, so every reel and ad feels like it belongs to the same story and campaign goal.</p><span class="tap">See a brand-led spot →</span><div class="vid"></div></button>
       <button class="idea" type="button" data-vid="washmandu" data-cursor="Play"><i></i><h3>Own it end to end</h3><p>From idea to final export, I take full ownership, manage several projects at once, and meet deadlines without lowering the quality bar.</p><span class="tap">See a full production →</span><div class="vid"></div></button>
     </div>
@@ -540,7 +542,10 @@ const unmute=()=>{v.muted=false;$('sound').hidden=true;ui()};
 $('mute').onclick=()=>{if(v.muted)unmute();else v.muted=true};
 $('sound').onclick=()=>{unmute();v.currentTime=0;v.play().catch(()=>{})};
 function scrub(e){const [i,f]=hit(e.clientX);if(v.dataset.id!==W[i].id)load(i,f,false);else{cur=i;frac=f;place();if(v.duration)v.currentTime=f*v.duration}v.pause()}
-tin.addEventListener('pointerdown',e=>{if(e.button)return;drag=true;tin.classList.add('drag');tin.setPointerCapture(e.pointerId);scrub(e)});
+let tap=null;
+tin.addEventListener('pointerdown',e=>{if(e.button)return;if(e.pointerType==='touch'&&!e.target.closest('.ruler')){tap={x:e.clientX,y:e.clientY};return}drag=true;tin.classList.add('drag');tin.setPointerCapture(e.pointerId);scrub(e)});
+tin.addEventListener('pointerup',e=>{if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10){scrub(e);v.play().catch(()=>{})}tap=null});
+tin.addEventListener('pointercancel',()=>{tap=null});
 tin.addEventListener('pointermove',e=>{if(drag)scrub(e)});
 const end=()=>{if(!drag)return;drag=false;tin.classList.remove('drag');v.play().catch(()=>{})};
 tin.addEventListener('pointerup',end);tin.addEventListener('pointercancel',end);
@@ -618,7 +623,7 @@ const seen=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){bwav
  document.querySelectorAll('.door').forEach(d=>d.addEventListener('pointerenter',()=>bwave(d.querySelector('h3'))));
  document.querySelectorAll('.ideas .idea').forEach(c=>c.addEventListener('pointerenter',()=>bwave(c.querySelector('h3'))));
  document.querySelectorAll('#v1 .clip').forEach(c=>c.addEventListener('pointerdown',()=>hop(c)));}
-document.querySelectorAll('.idea').forEach(c=>c.addEventListener('click',()=>{const open=!c.classList.contains('open');
+document.querySelectorAll('.idea:not(.static)').forEach(c=>c.addEventListener('click',()=>{const open=!c.classList.contains('open');
  document.querySelectorAll('.idea.open').forEach(o=>{o.classList.remove('open');const x=o.querySelector('video');if(x)x.pause()});
  if(open){c.classList.add('open');const box=c.querySelector('.vid');if(!box.firstChild){const w=W.find(x=>x.id===c.dataset.vid);box.innerHTML=`<video poster="media/${w.id}.jpg" muted loop autoplay playsinline></video>`;vid(box.firstChild,w.src||w.id,true)}else box.querySelector('video').play().catch(()=>{});v.pause()}}));
 if(fine&&!calm){const cur=document.createElement('div');cur.className='cur';cur.innerHTML='<span></span>';document.body.appendChild(cur);
